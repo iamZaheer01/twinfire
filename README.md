@@ -14,17 +14,21 @@ Both models are **feedforward neural networks (FNN)**, the simplest type of arti
 | **Network** | 34 → 64 → 64 → 7 | 4 → 6 → 6 → 1 |
 | **Trainable parameters** | 6,855 | 79 |
 | **Loss** | Cross-entropy | Mean squared error |
-| **Test result** | **93.9% accuracy** (169 of 180) | **R² 0.933**, typical error (RMSE) about 4.4 MW |
+| **Test result** | **94.4% accuracy** (170 of 180) | **R² 0.933**, typical error (RMSE) about 4.4 MW |
 
-Both use Adam, batches of 32, 100 epochs and an 80/20 train/test split.
+Both use Adam, batches of 32 and 100 epochs, and both keep 20% of the data aside as a test set.
+
+The regressor also splits off a **validation set** (64% train, 16% validation, 20% test). It picks its best epoch on the validation set, so the test set is only used once, at the end. The classifier doesn't pick an epoch, so it doesn't need one.
+
+The random seed is fixed at 42 in both notebooks, so running one again from the top gives the same scores.
 
 ## How they compare with simple models
 
-I checked each network against a plain scikit-learn model on the same split:
+I checked each network against a plain scikit-learn model on the same training and test rows:
 
 | Task | FNN | Simple model |
 |---|---|---|
-| Date fruit accuracy | 93.9% | **96.1%** (logistic regression) |
+| Date fruit accuracy | 94.4% | **96.1%** (logistic regression) |
 | Power plant R² | **0.933** | 0.931 (linear regression) |
 
 The simple models do just as well here. These datasets are small and tidy, so a neural network has little extra to find. The point of this project was learning how the networks work.
@@ -46,8 +50,8 @@ Open either notebook and run all cells. The regression notebook saves its best w
 
 ## Limits
 
-- PyTorch's random seed is not fixed, so scores move a little on each run. A fresh run gave 94.4% accuracy and R² 0.934.
-- The regressor picks its best epoch using the test set, so its score may be slightly optimistic. A separate validation set would fix that.
+- Scores can still differ slightly on another computer or PyTorch version, even with the seed fixed.
+- The date fruit test set has only 180 fruits, so one fruit is worth about 0.6 points of accuracy.
 - The power plant data has 41 duplicate rows, which were left in.
 
 ## Data
